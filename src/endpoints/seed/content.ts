@@ -11,6 +11,7 @@ export const settings = {
   whatsappMessage: 'Hola, quisiera recibir orientación sobre el programa de Proyecto Equilibrio.',
   emails: [{ email: 'info@proyectoequilibriocr.com' }, { email: 'proyectoequilibrio1@gmail.com' }],
   hours: 'Lunes a domingo · 24/7',
+  responseTime: 'Le respondemos el mismo día',
   crisisEnabled: true,
   crisisText: '¿Está en peligro inmediato o ante una intoxicación?',
   tagline: 'Acompañamos tu camino hacia el bienestar',

@@ -31,3 +31,67 @@ test.describe('Frontend', () => {
     await expect(menu).toBeHidden()
   })
 })
+
+test.describe('Formulario de contacto', () => {
+  test('la API rechaza envíos de bots (campo trampa o sin tiempo de llenado)', async ({ request }) => {
+    const forms = await (await request.get('http://localhost:3000/api/forms?limit=1&depth=0')).json()
+    const form = forms.docs[0].id
+    const data = [
+      { field: 'nombre', value: 'Bot' },
+      { field: 'telefono', value: '00000000' },
+    ]
+
+    const sinControl = await request.post('http://localhost:3000/api/form-submissions', {
+      data: { form, submissionData: data },
+    })
+    expect(sinControl.status()).toBe(400)
+
+    const conTrampa = await request.post('http://localhost:3000/api/form-submissions', {
+      data: {
+        form,
+        submissionData: [...data, { field: '_hp', value: 'http://spam' }, { field: '_t', value: '9000' }],
+      },
+    })
+    expect(conTrampa.status()).toBe(400)
+  })
+
+  test('las consultas no se pueden leer sin iniciar sesión', async ({ request }) => {
+    const res = await request.get('http://localhost:3000/api/form-submissions')
+    expect(res.status()).toBe(403)
+  })
+
+  test('una persona completa el formulario y ve la confirmación', async ({ page }) => {
+    // El envío se simula: la prueba revisa la experiencia sin guardar datos ni mandar avisos
+    let sent: { submissionData: { field: string; value: unknown }[] } | undefined
+    await page.route('**/api/form-submissions', async (route) => {
+      sent = route.request().postDataJSON()
+      await route.fulfill({ status: 201, json: { doc: { id: 0 } } })
+    })
+
+    await page.goto('http://localhost:3000/contacto')
+    await page.getByLabel('Nombre').fill('Persona de prueba')
+    await page.getByLabel('Teléfono o WhatsApp').fill('88887777')
+    await page.getByRole('combobox', { name: '¿Para quién es la consulta?' }).click()
+    await page.getByRole('option', { name: 'Para mí' }).click()
+    await page.getByRole('checkbox', { name: /Acepto/ }).click()
+    // Una persona real tarda más que el mínimo anti-bots
+    await page.waitForTimeout(2600)
+    await page.getByRole('button', { name: /Enviar/ }).click()
+
+    await expect(page.getByRole('status')).toBeFocused()
+    expect(sent?.submissionData.find((entry) => entry.field === '_hp')?.value).toBe('')
+    expect(Number(sent?.submissionData.find((entry) => entry.field === '_t')?.value)).toBeGreaterThan(2500)
+  })
+})
+
+test('en un teléfono chico la interfaz fija deja libre la mayor parte de la pantalla', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('http://localhost:3000')
+  await page.mouse.wheel(0, 800)
+  await page.waitForTimeout(500)
+  const header = await page.locator('header').first().boundingBox()
+  const quick = await page.getByRole('navigation', { name: 'Acciones rápidas' }).boundingBox()
+  const covered = (header?.height ?? 0) + (quick?.height ?? 0)
+  console.log(`Interfaz fija: ${Math.round(covered)}px de 667px (${Math.round((covered / 667) * 100)}%)`)
+  expect(covered / 667).toBeLessThan(0.25)
+})

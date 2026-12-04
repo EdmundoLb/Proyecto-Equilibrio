@@ -12,6 +12,7 @@ import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
 
 import { fields } from './fields'
 import { getClientSideURL } from '@/utilities/getURL'
+import { ELAPSED_FIELD, HONEYPOT_FIELD } from '@/utilities/formSpam'
 
 export type FormBlockType = {
   blockName?: string
@@ -51,6 +52,12 @@ export const FormBlock: React.FC<
   const [error, setError] = useState<{ message: string; status?: string } | undefined>()
   const router = useRouter()
   const statusRef = useRef<HTMLDivElement>(null)
+  // Anti-spam sin fricción: un campo trampa invisible y el tiempo que tardó en completarse.
+  // La hora de inicio se guarda en el propio formulario al montarse; se lee al enviar.
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (formRef.current) formRef.current.dataset.startedAt = String(Date.now())
+  }, [])
 
   // Al enviar o fallar, el foco va al mensaje para que los lectores de pantalla lo anuncien
   // y nadie quede frente a un formulario que desapareció sin explicación.
@@ -59,15 +66,20 @@ export const FormBlock: React.FC<
   }, [hasSubmitted, error])
 
   const onSubmit = useCallback(
-    (data: FormFieldBlock[]) => {
+    (data: FormFieldBlock[], event?: React.BaseSyntheticEvent) => {
+      const formEl = event?.target instanceof HTMLFormElement ? event.target : null
+      const honeypot = (formEl?.elements.namedItem('website') as HTMLInputElement | null)?.value ?? ''
+      const startedAt = Number(formEl?.dataset.startedAt) || Date.now()
+
       const submitForm = async () => {
         setError(undefined)
         setIsLoading(true)
 
-        const dataToSend = Object.entries(data).map(([name, value]) => ({
-          field: name,
-          value,
-        }))
+        const dataToSend = [
+          ...Object.entries(data).map(([name, value]) => ({ field: name, value })),
+          { field: HONEYPOT_FIELD, value: honeypot },
+          { field: ELAPSED_FIELD, value: String(Date.now() - startedAt) },
+        ]
 
         try {
           const req = await fetch(`${getClientSideURL()}/api/form-submissions`, {
@@ -132,12 +144,17 @@ export const FormBlock: React.FC<
               <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-destructive" />
               <p>
                 <strong>{error.message}</strong> Intente de nuevo en unos minutos o escríbanos por
-                WhatsApp con el botón verde: le respondemos igual de rápido.
+                WhatsApp: le respondemos igual de rápido.
               </p>
             </div>
           )}
           {!hasSubmitted && (
-            <form id={formID} noValidate onSubmit={handleSubmit(onSubmit)}>
+            <form id={formID} noValidate onSubmit={handleSubmit(onSubmit)} ref={formRef}>
+              {/* Trampa para bots: fuera de la pantalla, del teclado y de los lectores de pantalla */}
+              <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
+                <label htmlFor={`${formID}-website`}>No completar</label>
+                <input autoComplete="off" id={`${formID}-website`} name="website" tabIndex={-1} type="text" />
+              </div>
               <div className="mb-8 flex flex-wrap gap-6">
                 {formFromProps &&
                   formFromProps.fields &&

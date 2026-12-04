@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { resendAdapter } from '@payloadcms/email-resend'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import sharp from 'sharp'
 import path from 'path'
@@ -69,6 +70,15 @@ export default buildConfig({
     supportedLanguages: { es },
   },
   editor: defaultLexical,
+  // Avisos de consultas nuevas (ver src/plugins/formSubmissions.ts). Sin RESEND_API_KEY, Payload
+  // solo escribe el correo en la consola: útil en local, nunca en producción.
+  email: process.env.RESEND_API_KEY
+    ? resendAdapter({
+        apiKey: process.env.RESEND_API_KEY,
+        defaultFromAddress: process.env.EMAIL_FROM || 'avisos@proyectoequilibriocr.com',
+        defaultFromName: 'Proyecto Equilibrio',
+      })
+    : undefined,
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL,

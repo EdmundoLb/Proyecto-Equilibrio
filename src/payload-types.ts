@@ -456,6 +456,10 @@ export interface Category {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Las consultas del formulario contienen datos de salud: solo las ve el rol Administración.
+   */
+  role: 'admin' | 'editor';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -2413,6 +2417,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -2730,6 +2735,14 @@ export interface SiteSetting {
       }[]
     | null;
   hours?: string | null;
+  /**
+   * Se muestra junto al formulario. Prometa solo lo que el equipo puede cumplir: quien escribe en un mal momento cuenta las horas.
+   */
+  responseTime?: string | null;
+  /**
+   * Opcional. Su foto y su nombre aparecen junto al formulario: saber quién va a leer el mensaje da confianza.
+   */
+  contactPerson?: (number | null) | Team;
   crisisEnabled?: boolean | null;
   crisisText?: string | null;
   tagline?: string | null;
@@ -2835,6 +2848,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   hours?: T;
+  responseTime?: T;
+  contactPerson?: T;
   crisisEnabled?: T;
   crisisText?: T;
   tagline?: T;

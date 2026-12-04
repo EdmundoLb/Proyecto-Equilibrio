@@ -46,6 +46,26 @@ export const SiteSettings: GlobalConfig = {
               fields: [{ name: 'email', type: 'email', label: 'Correo', required: true }],
             },
             { name: 'hours', type: 'text', label: 'Horario', defaultValue: 'Lunes a domingo · 24/7' },
+            {
+              name: 'responseTime',
+              type: 'text',
+              label: 'Tiempo de respuesta',
+              defaultValue: 'Le respondemos el mismo día',
+              admin: {
+                description:
+                  'Se muestra junto al formulario. Prometa solo lo que el equipo puede cumplir: quien escribe en un mal momento cuenta las horas.',
+              },
+            },
+            {
+              name: 'contactPerson',
+              type: 'relationship',
+              label: 'Persona que responde las consultas',
+              relationTo: 'team',
+              admin: {
+                description:
+                  'Opcional. Su foto y su nombre aparecen junto al formulario: saber quién va a leer el mensaje da confianza.',
+              },
+            },
           ],
         },
         {

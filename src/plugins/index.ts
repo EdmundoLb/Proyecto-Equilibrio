@@ -9,6 +9,8 @@ import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { searchFields } from '@/search/fieldOverrides'
 import { beforeSyncWithSearch } from '@/search/beforeSync'
+import { isAdmin } from '@/access/isAdmin'
+import { notifyNewSubmission, validateSubmission } from './formSubmissions'
 
 import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -57,6 +59,23 @@ export const plugins: Plugin[] = [
   formBuilderPlugin({
     fields: {
       payment: false,
+    },
+    // Las consultas traen datos de salud (Ley 8968): solo las ve y borra el rol Administración
+    formSubmissionOverrides: {
+      labels: { singular: 'Consulta', plural: 'Consultas' },
+      access: {
+        delete: isAdmin,
+        read: isAdmin,
+        update: () => false,
+      },
+      admin: {
+        defaultColumns: ['form', 'createdAt'],
+        group: 'Consultas',
+      },
+      hooks: {
+        afterChange: [notifyNewSubmission],
+        beforeValidate: [validateSubmission],
+      },
     },
     formOverrides: {
       fields: ({ defaultFields }) => {
