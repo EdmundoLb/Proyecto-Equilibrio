@@ -18,7 +18,7 @@ export const PostHero: React.FC<{
     .filter(Boolean)
 
   return (
-    <div className="relative isolate flex min-h-[50vh] items-end overflow-hidden bg-deep text-white" data-section="navy">
+    <div className="relative isolate flex min-h-[50vh] items-end overflow-hidden bg-deep text-deep-foreground" data-section="navy">
       {heroImage && typeof heroImage !== 'string' && (
         <>
           <Media fill imgClassName="-z-20 object-cover" priority resource={heroImage} size="100vw" />
@@ -26,12 +26,12 @@ export const PostHero: React.FC<{
         </>
       )}
       <div className="container relative pb-10 pt-24 lg:grid lg:grid-cols-[1fr_48rem_1fr]">
-        <div className="col-start-1 col-span-1 md:col-start-2 md:col-span-2">
+        <div className="col-start-1 col-span-1 animate-rise md:col-start-2 md:col-span-2">
           {categoryTitles.length > 0 && (
             <p className="mb-4 text-sm font-bold uppercase tracking-[0.2em] text-on-deep">{categoryTitles.join(' · ')}</p>
           )}
 
-          <h1 className="mb-6 text-balance text-3xl font-extrabold md:text-5xl">{title}</h1>
+          <h1 className="type-display mb-6 font-semibold">{title}</h1>
 
           <dl className="flex flex-col gap-4 text-white/85 md:flex-row md:gap-16">
             {authors && (

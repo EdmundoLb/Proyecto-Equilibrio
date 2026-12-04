@@ -72,7 +72,8 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     src = getMediaUrl(url, cacheTag)
   }
 
-  const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
+  // Next 16: `priority` quedó obsoleta; la imagen principal usa carga inmediata + prioridad alta
+  const loading = loadingFromProps || (priority ? 'eager' : 'lazy')
 
   // Ancho con el que se muestra la imagen: el navegador elige el archivo más liviano que alcance.
   // Por defecto, el ancho máximo del .container (86rem); los bloques pasan `size` si la imagen es más chica.
@@ -87,7 +88,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
         height={!fill ? height : undefined}
         placeholder="blur"
         blurDataURL={placeholderBlur}
-        priority={priority}
+        fetchPriority={priority ? 'high' : undefined}
         quality={80}
         loading={loading}
         sizes={sizes}

@@ -7,8 +7,8 @@ export async function GET() {
     (
       <div
         style={{
-          background: '#0b2f4e',
-          color: '#f4f1ea',
+          background: '#10302f',
+          color: '#f3efe6',
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
@@ -20,7 +20,7 @@ export async function GET() {
         <div style={{ alignItems: 'center', display: 'flex', gap: '24px' }}>
           <div
             style={{
-              background: '#f5b72e',
+              background: '#f6b352',
               borderRadius: '9999px',
               display: 'flex',
               height: '72px',
@@ -30,10 +30,10 @@ export async function GET() {
           <div style={{ display: 'flex', fontSize: 40, fontWeight: 700 }}>Proyecto Equilibrio</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          <div style={{ display: 'flex', fontSize: 76, fontWeight: 800, lineHeight: 1.1 }}>
+          <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, lineHeight: 1.1 }}>
             Recuperar el equilibrio es posible
           </div>
-          <div style={{ color: '#f5b72e', display: 'flex', fontSize: 34 }}>
+          <div style={{ color: '#f6b352', display: 'flex', fontSize: 34 }}>
             Tratamiento ambulatorio de adicciones · Costa Rica
           </div>
         </div>

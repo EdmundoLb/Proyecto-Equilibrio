@@ -23,10 +23,13 @@ export type FormBlockType = {
 
 export const FormBlock: React.FC<
   {
+    /** Sin contenedor propio: lo usa FormSection, que ya da el ancho y el fondo */
+    bare?: boolean
     id?: string
   } & FormBlockType
 > = (props) => {
   const {
+    bare,
     enableIntro,
     form: formFromProps,
     form: { id: formID, confirmationMessage, confirmationType, redirect, submitButtonLabel } = {},
@@ -108,20 +111,20 @@ export const FormBlock: React.FC<
   )
 
   return (
-    <div className="container lg:max-w-[48rem]">
+    <div className={bare ? undefined : 'container lg:max-w-[48rem]'}>
       {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
       )}
-      <div className="rounded-3xl bg-background p-6 shadow-sm ring-1 ring-border md:p-10">
+      <div className="surface p-6 md:p-10">
         <FormProvider {...formMethods}>
           {hasSubmitted && confirmationType === 'message' && (
-            <div className="focus:outline-none" ref={statusRef} role="status" tabIndex={-1}>
+            <div className="animate-rise focus:outline-none" ref={statusRef} role="status" tabIndex={-1}>
               <RichText data={confirmationMessage} enableGutter={false} />
             </div>
           )}
           {error && (
             <div
-              className="mb-8 flex gap-3 rounded-2xl bg-error p-4 text-foreground focus:outline-none"
+              className="mb-8 flex animate-rise gap-3 rounded-2xl bg-error p-4 text-foreground focus:outline-none"
               ref={statusRef}
               role="alert"
               tabIndex={-1}
@@ -159,7 +162,7 @@ export const FormBlock: React.FC<
               </div>
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <Button disabled={isLoading} form={formID} size="lg" type="submit" variant="accent">
+                <Button className="max-sm:w-full" disabled={isLoading} form={formID} size="lg" type="submit" variant="accent">
                   {isLoading && <LoaderCircle aria-hidden className="size-5 animate-spin" />}
                   {isLoading ? 'Enviando…' : submitButtonLabel || 'Enviar'}
                 </Button>

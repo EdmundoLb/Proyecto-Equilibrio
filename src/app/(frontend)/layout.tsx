@@ -2,15 +2,23 @@ import type { Metadata, Viewport } from 'next'
 
 import { cn } from '@/utilities/ui'
 import { GeistMono } from 'geist/font/mono'
-import { Inter, Nunito } from 'next/font/google'
+import { Figtree, Fraunces } from 'next/font/google'
 import React from 'react'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
-const nunito = Nunito({ subsets: ['latin'], variable: '--font-nunito', display: 'swap' })
+const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' })
+// Fraunces es variable: se piden los ejes de suavidad (SOFT) y tamaño óptico (opsz) para títulos cálidos
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  display: 'swap',
+  style: ['normal', 'italic'],
+  axes: ['SOFT', 'opsz'],
+})
 
 import { AdminBar } from '@/components/AdminBar'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
+import { RevealObserver } from '@/components/Reveal'
 import { WhatsAppButton } from '@/components/WhatsAppButton'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
@@ -21,19 +29,28 @@ import './globals.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { HOME_TITLE } from '@/utilities/generateMeta'
 
+// Activa las apariciones al hacer scroll solo si el navegador puede y la persona no pidió reducir
+// movimiento. Si el observador no llega a cargar, a los 4 s se quita la clase y todo queda visible.
+const motionScript = `(function(){try{var d=document.documentElement;if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion-ok');setTimeout(function(){if(!window.__reveal)d.classList.remove('motion-ok')},4000)}}catch(e){}})()`
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(inter.variable, nunito.variable, GeistMono.variable)} lang="es" suppressHydrationWarning>
+    <html
+      className={cn(figtree.variable, fraunces.variable, GeistMono.variable)}
+      lang="es"
+      suppressHydrationWarning
+    >
       <head>
         <InitTheme />
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} id="motion-script" />
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
-      <body className="flex min-h-screen flex-col">
+      <body>
         <a
-          className="sr-only z-[60] rounded-xl bg-accent px-5 py-3 font-semibold text-accent-foreground shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-[60] rounded-full bg-accent px-5 py-3 font-semibold text-accent-foreground shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
           href="#contenido"
         >
           Saltar al contenido
@@ -51,6 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
           <Footer />
           <WhatsAppButton />
+          <RevealObserver />
         </Providers>
       </body>
     </html>
@@ -73,7 +91,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fbf8f3' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1724' },
+    { media: '(prefers-color-scheme: light)', color: '#faf6ef' },
+    { media: '(prefers-color-scheme: dark)', color: '#0c1a1a' },
   ],
 }

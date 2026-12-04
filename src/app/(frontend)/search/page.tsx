@@ -2,6 +2,7 @@ import type { Metadata } from 'next/types'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { CMSLink } from '@/components/Link'
+import { LowImpactHero } from '@/heros/LowImpact'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -57,14 +58,15 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   }))
 
   return (
-    <div className="py-16 md:py-24">
-      <div className="container mb-12 max-w-3xl text-center">
-        <h1 className="text-4xl font-extrabold text-primary md:text-5xl">Buscar</h1>
-        <p className="mt-4 text-lg text-muted-foreground">Programas, servicios, preguntas frecuentes y recursos.</p>
-        <div className="mt-8">
+    <div className="pb-20 md:pb-28">
+      <LowImpactHero pageTitle="Buscar">
+        <h1>Buscar</h1>
+        <p>Programas, servicios, preguntas frecuentes y recursos.</p>
+        <div className="mt-8 max-w-xl">
           <Search initialQuery={query} />
         </div>
-      </div>
+      </LowImpactHero>
+      <div className="h-12 md:h-16" />
 
       <p aria-live="polite" className="container mb-8 text-center font-semibold text-muted-foreground">
         {query &&
@@ -76,8 +78,8 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
       {docs.length > 0 && <CollectionArchive posts={docs} />}
 
       {query && docs.length === 0 && (
-        <div className="container max-w-2xl rounded-3xl bg-card p-8 text-center md:p-10">
-          <h2 className="text-2xl font-extrabold text-primary">No encontramos resultados para “{query}”</h2>
+        <div className="container max-w-2xl rounded-[1.75rem] bg-card p-8 text-center md:p-10">
+          <h2 className="text-2xl font-semibold text-primary">No encontramos resultados para “{query}”</h2>
           <p className="mt-3 text-foreground/80">
             Pruebe con otra palabra o escríbanos: con gusto le orientamos de forma confidencial.
           </p>

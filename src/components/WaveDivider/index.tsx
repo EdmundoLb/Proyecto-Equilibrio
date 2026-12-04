@@ -1,8 +1,10 @@
 import { cn } from '@/utilities/ui'
 import React from 'react'
 
-// Ola de la marca. `fillClassName` define el color de la ola sólida (debe coincidir con el
-// fondo de la sección que continúa debajo o encima).
+// Línea de horizonte de la marca: un arco suave (el amanecer, el punto de equilibrio) con el que
+// una sección "asoma" sobre la anterior. `fillClassName` define el color del arco sólido (debe
+// coincidir con el fondo de la sección que continúa). Se conserva el nombre del componente porque
+// el campo del CMS se llama "wave".
 export const WaveDivider: React.FC<{
   className?: string
   fillClassName?: string
@@ -17,18 +19,10 @@ export const WaveDivider: React.FC<{
   >
     {layered && (
       <>
-        <path
-          className="fill-sage"
-          d="M0 40c160-40 320-40 480 0s320 40 480 0 320-40 480 0v80H0z"
-          opacity=".12"
-        />
-        <path
-          className="fill-sage"
-          d="M0 70c160-35 320-35 480 0s320 35 480 0 320-35 480 0v50H0z"
-          opacity=".18"
-        />
+        <path className="fill-sage" d="M0 120C320 -8 1120 -8 1440 120z" opacity=".14" />
+        <path className="fill-sage" d="M0 120C340 18 1100 18 1440 120z" opacity=".18" />
       </>
     )}
-    <path className={fillClassName} d="M0 100c240-28 480-28 720 0s480 28 720 0v20H0z" />
+    <path className={fillClassName} d="M0 120C360 44 1080 44 1440 120v2H0z" />
   </svg>
 )

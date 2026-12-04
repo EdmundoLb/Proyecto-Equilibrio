@@ -1,11 +1,12 @@
 import configPromise from '@payload-config'
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { Clock, Facebook, Instagram, Mail, MapPin, Phone, Search } from 'lucide-react'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import React from 'react'
 
 import { CMSLink } from '@/components/Link'
 import { Logo } from '@/components/Logo/Logo'
+import { ThemeToggle } from '@/providers/Theme/ThemeToggle'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getServerSideURL } from '@/utilities/getURL'
 
@@ -21,9 +22,9 @@ export async function Footer() {
   const phones = settings?.phones || []
   const emails = settings?.emails || []
   const socials = [
-    { label: 'Facebook', url: settings?.facebook },
-    { label: 'Instagram', url: settings?.instagram },
-  ].filter((s): s is { label: string; url: string } => Boolean(s.url))
+    { Icon: Facebook, label: 'Facebook', url: settings?.facebook },
+    { Icon: Instagram, label: 'Instagram', url: settings?.instagram },
+  ].filter((s): s is { Icon: typeof Facebook; label: string; url: string } => Boolean(s.url))
 
   // Datos estructurados: Google entiende que es una clínica, con sus sedes, teléfonos y redes
   const siteUrl = getServerSideURL()
@@ -51,28 +52,52 @@ export async function Footer() {
     })),
   }
 
+  const colHeading = 'font-sans text-xs font-bold uppercase tracking-[0.18em] text-on-deep'
+  const footLink =
+    'rounded-sm text-deep-foreground/80 underline-offset-4 transition-colors hover:text-white hover:underline'
+
   return (
-    <footer className="mt-auto bg-deep text-deep-foreground">
-      <div className="container grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
-        <div className="lg:col-span-1">
-          <Link className="inline-block" href="/">
+    <footer className="mt-auto border-t border-white/10 bg-deep text-deep-foreground" data-section="navy">
+      <div className="container grid gap-x-10 gap-y-12 py-16 md:grid-cols-2 md:py-20 lg:grid-cols-[1.2fr_1.4fr_1.25fr_0.9fr]">
+        <div>
+          <Link className="-ml-1 inline-block rounded-full p-1" href="/">
             <Logo tone="dark" />
           </Link>
           {settings?.footerAbout && (
-            <p className="mt-4 text-sm leading-relaxed text-white/80">{settings.footerAbout}</p>
+            <p className="mt-5 max-w-sm leading-relaxed text-deep-foreground/80">{settings.footerAbout}</p>
           )}
           {settings?.tagline && (
-            <p className="mt-4 font-heading italic text-on-deep">“{settings.tagline}”</p>
+            <p className="mt-5 max-w-sm font-heading text-xl italic leading-snug text-on-deep">
+              “{settings.tagline}”
+            </p>
+          )}
+          {socials.length > 0 && (
+            <ul className="mt-7 flex gap-3">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    aria-label={`${s.label} (se abre en una pestaña nueva)`}
+                    className="inline-flex size-11 items-center justify-center rounded-full bg-white/8 text-deep-foreground ring-1 ring-white/15 transition-colors hover:bg-on-deep hover:text-deep"
+                    href={s.url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <s.Icon aria-hidden className="size-5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
 
         {navItems.length > 0 && (
           <nav aria-label="Pie de página">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-on-deep">Navegación</h2>
-            <ul className="mt-4 space-y-2">
+            <h2 className={colHeading}>Explorar</h2>
+            {/* Dos columnas equilibradas: la lista del CMS es larga y en una sola se hace eterna */}
+            <ul className="mt-5 gap-x-8 sm:columns-2 [&>li]:mb-3 [&>li]:break-inside-avoid">
               {navItems.map(({ link }, i) => (
                 <li key={i}>
-                  <CMSLink className="text-white/85 hover:text-white hover:underline" {...link} />
+                  <CMSLink className={footLink} {...link} />
                 </li>
               ))}
             </ul>
@@ -80,13 +105,13 @@ export async function Footer() {
         )}
 
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-on-deep">Contacto</h2>
-          <ul className="mt-4 space-y-2 text-white/85">
+          <h2 className={colHeading}>Contacto</h2>
+          <ul className="mt-5 space-y-3">
             {phones.map(({ id, number }) => (
               <li key={id}>
                 <a
-                  className="inline-flex items-center gap-2 hover:text-white hover:underline"
-                  href={`tel:${number.replace(/[^\d+]/g, '')}`}
+                  className={`inline-flex items-center gap-2.5 ${footLink}`}
+                  href={`tel:${number.replace(/[^d+]/g, '')}`}
                 >
                   <Phone aria-hidden className="size-4 text-on-deep" />
                   {number}
@@ -95,58 +120,43 @@ export async function Footer() {
             ))}
             {emails.map(({ id, email }) => (
               <li key={id}>
-                <a
-                  className="inline-flex items-center gap-2 break-all hover:text-white hover:underline"
-                  href={`mailto:${email}`}
-                >
+                <a className={`inline-flex items-center gap-2.5 [overflow-wrap:anywhere] ${footLink}`} href={`mailto:${email}`}>
                   <Mail aria-hidden className="size-4 shrink-0 text-on-deep" />
                   {email}
                 </a>
               </li>
             ))}
-            {settings?.hours && <li className="pt-1 text-sm">{settings.hours}</li>}
+            {settings?.hours && (
+              <li className="flex items-center gap-2.5 text-deep-foreground/80">
+                <Clock aria-hidden className="size-4 shrink-0 text-on-deep" />
+                {settings.hours}
+              </li>
+            )}
           </ul>
         </div>
 
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-on-deep">Sedes</h2>
-          <ul className="mt-4 space-y-3 text-white/85">
+          <h2 className={colHeading}>Sedes</h2>
+          <ul className="mt-5 space-y-4 text-deep-foreground/80">
             {locations.map((location) => (
-              <li className="flex gap-2" key={location.id}>
-                <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-on-deep" />
+              <li className="flex gap-2.5" key={location.id}>
+                <MapPin aria-hidden className="mt-1 size-4 shrink-0 text-on-deep" />
                 <span>
-                  <strong className="text-white">{location.name}</strong>
+                  <strong className="font-semibold text-deep-foreground">{location.name}</strong>
                   {location.place && <span className="block text-sm">{location.place}</span>}
                 </span>
               </li>
             ))}
           </ul>
-          {socials.length > 0 && (
-            <ul className="mt-6 flex gap-4">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a
-                    className="text-sm font-semibold text-white underline-offset-4 hover:underline"
-                    href={s.url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {s.label}
-                    <span className="sr-only"> (se abre en una pestaña nueva)</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </div>
 
-      <div className="border-t border-white/15">
-        {/* pb-24 en móvil: deja lugar al botón flotante de WhatsApp */}
-        <div className="container flex flex-col gap-4 pb-24 pt-6 text-sm text-white/75 sm:pb-6 md:flex-row md:items-center md:justify-between">
+      <div className="border-t border-white/12">
+        {/* pb-24 en teléfonos: deja lugar a la barra de acciones rápidas */}
+        <div className="container flex flex-col gap-5 pb-24 pt-6 text-sm text-deep-foreground/75 md:pb-6 md:pr-24 lg:flex-row lg:items-center lg:justify-between">
           <p>
             © {new Date().getFullYear()} Proyecto Equilibrio. Toda consulta es confidencial.
-            <span className="mt-1 block text-white/70">
+            <span className="mt-1 block">
               Este sitio no reemplaza la atención de emergencia: si está en peligro, llame al{' '}
               <a className="font-semibold text-on-deep underline underline-offset-4" href="tel:911">
                 911
@@ -154,12 +164,22 @@ export async function Footer() {
               .
             </span>
           </p>
-          <Link
-            className="font-semibold text-white/85 underline-offset-4 hover:text-white hover:underline"
-            href="/privacidad"
-          >
-            Política de privacidad
-          </Link>
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <li>
+              <Link className={`inline-flex min-h-11 items-center gap-2 font-semibold ${footLink}`} href="/search">
+                <Search aria-hidden className="size-4" />
+                Buscar
+              </Link>
+            </li>
+            <li>
+              <ThemeToggle className="min-h-11 font-semibold text-deep-foreground/80 hover:text-white" withLabel />
+            </li>
+            <li>
+              <Link className={`inline-flex min-h-11 items-center font-semibold ${footLink}`} href="/privacidad">
+                Política de privacidad
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
       <script

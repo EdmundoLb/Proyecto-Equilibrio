@@ -31,23 +31,43 @@ export const FaqBlock: React.FC<FaqBlockProps> = ({
 
   return (
     <Section background={background} divider={divider}>
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-        <SectionHeading align="left" eyebrow={eyebrow} heading={heading} intro={intro} onDark={onDark} />
-        <div className={cn('divide-y border-y', onDark ? 'divide-white/15 border-white/15' : 'divide-border border-border')}>
+      <div className="grid gap-x-20 gap-y-4 lg:grid-cols-[1fr_1.6fr]">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <SectionHeading
+            align="left"
+            className="mb-8"
+            eyebrow={eyebrow}
+            heading={heading}
+            intro={intro}
+            onDark={onDark}
+          />
+        </div>
+        {/* La apertura se anima por CSS (::details-content en globals.css) donde el navegador lo permite */}
+        <div className="space-y-3" data-reveal>
           {questions.map((q, i) => (
-            <details className="group" key={q.id || i}>
+            <details
+              className={cn(
+                'group rounded-3xl transition-[background-color,box-shadow] duration-300',
+                onDark
+                  ? 'bg-white/5 ring-1 ring-white/12 open:bg-white/10'
+                  : 'bg-background ring-1 ring-border open:shadow-soft',
+              )}
+              key={q.id || i}
+            >
               <summary
                 className={cn(
-                  'flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-lg font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring [&::-webkit-details-marker]:hidden',
-                  onDark ? 'text-white' : 'text-primary',
+                  'flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 rounded-3xl px-5 py-4 text-left text-lg font-semibold leading-snug md:px-7 [&::-webkit-details-marker]:hidden',
+                  onDark ? 'text-deep-foreground' : 'text-primary',
                 )}
               >
                 {q.question}
                 <span
                   aria-hidden
                   className={cn(
-                    'inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-transform group-open:rotate-45',
-                    onDark ? 'bg-white/10 text-on-deep' : 'bg-secondary text-primary',
+                    'inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-[rotate,background-color,color] duration-300 group-open:rotate-45',
+                    onDark
+                      ? 'bg-white/10 text-on-deep'
+                      : 'bg-secondary text-primary group-open:bg-accent group-open:text-accent-foreground',
                   )}
                 >
                   <Plus className="size-5" />
@@ -55,8 +75,8 @@ export const FaqBlock: React.FC<FaqBlockProps> = ({
               </summary>
               <p
                 className={cn(
-                  'max-w-2xl whitespace-pre-line pb-6 pr-12 text-lg leading-relaxed',
-                  onDark ? 'text-white/80' : 'text-foreground/80',
+                  'max-w-2xl whitespace-pre-line px-5 pb-6 pr-10 text-[1.0625rem] leading-relaxed md:px-7',
+                  onDark ? 'text-deep-foreground/80' : 'text-foreground/80',
                 )}
               >
                 {q.answer}
@@ -65,12 +85,10 @@ export const FaqBlock: React.FC<FaqBlockProps> = ({
           ))}
         </div>
       </div>
-      {questions.length > 0 && (
-        <script
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-          type="application/ld+json"
-        />
-      )}
+      <script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        type="application/ld+json"
+      />
     </Section>
   )
 }

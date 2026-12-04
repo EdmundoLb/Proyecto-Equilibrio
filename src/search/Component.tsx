@@ -34,7 +34,7 @@ export const Search: React.FC<{ initialQuery?: string }> = ({ initialQuery = '' 
         <SearchIcon aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input
           autoComplete="off"
-          className="h-14 rounded-full pl-12 text-lg"
+          className="h-14 rounded-full pl-12 text-lg shadow-soft"
           id="search"
           onChange={(event) => {
             setValue(event.target.value)

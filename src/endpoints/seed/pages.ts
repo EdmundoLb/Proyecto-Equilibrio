@@ -71,44 +71,14 @@ export const homePage = (img?: SeedImages): PageData => ({
     ],
   },
   layout: [
-    {
-      blockType: 'stats',
-      background: 'navy',
-      items: [
-        { value: '25+', label: 'años de experiencia del equipo' },
-        { value: '90', label: 'días de etapa inicial intensiva' },
-        { value: '1 año', label: 'de acompañamiento y soporte' },
-        { value: '24/7', label: 'atención telefónica' },
-      ],
-    },
-    // Los bloques con foto solo se incluyen cuando hay imágenes (el Inicio de respaldo no las tiene)
-    ...(img
-      ? [
-          {
-            blockType: 'mediaSplit',
-            image: img.conversation,
-            imagePosition: 'left',
-            eyebrow: '¿Quiénes somos?',
-            heading: 'Ciencia, experiencia, empatía y acompañamiento',
-            text: `${whoWeAre}\n\n${purpose}`,
-            bullets: [
-              { text: 'Tratamiento individualizado, intensivo y flexible' },
-              { text: 'Prácticas basadas en evidencia científica' },
-              { text: 'Programa receptivo al trauma' },
-              { text: 'Sin necesidad de internamiento' },
-            ],
-            links: [link('Conocer al equipo', '/equipo', 'outline')],
-            background: 'white',
-          } satisfies Block,
-        ]
-      : []),
+    // Orden pensado para quien llega buscando ayuda: primero "¿esto es para mí?" (situaciones),
+    // luego "¿cómo empiezo?" (pasos) y recién después las credenciales (cifras, quiénes somos).
     {
       blockType: 'infoCards',
       eyebrow: '¿En qué podemos ayudarle?',
       heading: 'Atención para cada situación',
       columns: '3',
-      background: 'sand',
-      divider: 'wave',
+      background: 'white',
       cards: [
         {
           icon: 'route',
@@ -138,7 +108,8 @@ export const homePage = (img?: SeedImages): PageData => ({
       variant: 'steps',
       eyebrow: 'Cómo empezar',
       heading: 'El primer paso puede ser conversar',
-      background: 'white',
+      background: 'sand',
+      divider: 'wave',
       items: [
         {
           icon: 'phone',
@@ -162,6 +133,39 @@ export const homePage = (img?: SeedImages): PageData => ({
         },
       ],
     },
+    {
+      blockType: 'stats',
+      background: 'navy',
+      divider: 'wave',
+      items: [
+        { value: '25+', label: 'años de experiencia del equipo' },
+        { value: '90', label: 'días de etapa inicial intensiva' },
+        { value: '1 año', label: 'de acompañamiento y soporte' },
+        { value: '24/7', label: 'atención telefónica' },
+      ],
+    },
+    // Los bloques con foto solo se incluyen cuando hay imágenes (el Inicio de respaldo no las tiene)
+    ...(img
+      ? [
+          {
+            blockType: 'mediaSplit',
+            image: img.conversation,
+            imagePosition: 'left',
+            eyebrow: '¿Quiénes somos?',
+            heading: 'Ciencia, experiencia, empatía y acompañamiento',
+            text: `${whoWeAre}\n\n${purpose}`,
+            bullets: [
+              { text: 'Tratamiento individualizado, intensivo y flexible' },
+              { text: 'Prácticas basadas en evidencia científica' },
+              { text: 'Programa receptivo al trauma' },
+              { text: 'Sin necesidad de internamiento' },
+            ],
+            links: [link('Conocer al equipo', '/equipo', 'outline')],
+            background: 'white',
+            divider: 'wave',
+          } satisfies Block,
+        ]
+      : []),
     ...(img
       ? [
           {

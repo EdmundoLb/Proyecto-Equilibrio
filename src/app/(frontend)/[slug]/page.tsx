@@ -4,7 +4,7 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
+import React, { cache, ViewTransition } from 'react'
 import { homePage } from '@/endpoints/seed/pages'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
@@ -72,8 +72,11 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       {draft && <LivePreviewListener />}
 
-      <RenderHero {...hero} />
-      <RenderBlocks blocks={layout} />
+      {/* Fundido corto entre páginas (ver ::view-transition en globals.css) */}
+      <ViewTransition>
+        <RenderHero {...hero} pageTitle={decodedSlug === 'home' ? null : page.title} />
+        <RenderBlocks blocks={layout} />
+      </ViewTransition>
     </article>
   )
 }

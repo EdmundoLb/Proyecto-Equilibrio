@@ -8,7 +8,7 @@ import { CMSLink } from '@/components/Link'
 export const CallToActionBlock: React.FC<CTABlockProps> = ({ links, richText }) => {
   return (
     <div className="container">
-      <div className="flex flex-col gap-8 rounded-3xl bg-card p-8 md:flex-row md:items-center md:justify-between md:p-12">
+      <div className="flex flex-col gap-8 rounded-[1.75rem] bg-card p-8 md:flex-row md:items-center md:justify-between md:p-12">
         <div className="flex max-w-[48rem] items-center">
           {richText && <RichText className="mb-0" data={richText} enableGutter={false} />}
         </div>

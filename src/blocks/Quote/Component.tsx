@@ -2,7 +2,6 @@ import React from 'react'
 
 import type { QuoteBlock as QuoteBlockProps } from '@/payload-types'
 
-import { LogoMark } from '@/components/Logo/Logo'
 import { Section } from '@/components/Section'
 import { cn } from '@/utilities/ui'
 
@@ -11,20 +10,29 @@ export const QuoteBlock: React.FC<QuoteBlockProps> = ({ author, background, divi
 
   return (
     <Section background={background} divider={divider}>
-      <figure className="mx-auto flex max-w-4xl flex-col items-center text-center">
-        <LogoMark className="size-14 opacity-90" />
+      <figure className="mx-auto flex max-w-4xl flex-col items-center text-center" data-reveal>
+        {/* Comilla de apertura grande, decorativa: la cita se lee completa sin ella */}
+        <span
+          aria-hidden
+          className="font-heading text-8xl font-semibold leading-[0.6] text-highlight md:text-9xl"
+        >
+          “
+        </span>
         <blockquote
           className={cn(
-            'mt-8 font-heading text-3xl font-extrabold italic leading-tight text-balance md:text-5xl',
-            onDark ? 'text-white' : 'text-primary',
+            'mt-2 font-heading text-[clamp(1.875rem,1.3rem+2.6vw,3.25rem)] font-medium italic leading-[1.15] tracking-tight text-balance',
+            onDark ? 'text-deep-foreground' : 'text-primary',
           )}
         >
-          <span aria-hidden className="text-highlight">“</span>
           {quote}
-          <span aria-hidden className="text-highlight">”</span>
         </blockquote>
         {author && (
-          <figcaption className={cn('mt-6 font-semibold', onDark ? 'text-on-deep' : 'text-eyebrow')}>
+          <figcaption
+            className={cn(
+              'mt-8 inline-flex items-center gap-3 font-semibold before:h-px before:w-8 before:bg-current before:opacity-50',
+              onDark ? 'text-on-deep' : 'text-eyebrow',
+            )}
+          >
             {author}
           </figcaption>
         )}

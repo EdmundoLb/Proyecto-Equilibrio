@@ -45,8 +45,8 @@ export const CoursesGridBlock: React.FC<CoursesGridBlockProps> = async ({
       {courses.length === 0 ? (
         <div
           className={cn(
-            'mx-auto flex max-w-2xl flex-col items-center rounded-3xl p-8 text-center md:p-12',
-            onDark ? 'bg-white/5 ring-1 ring-white/15' : 'bg-card ring-1 ring-border',
+            'mx-auto flex max-w-2xl flex-col items-center rounded-[1.75rem] p-8 text-center md:p-12',
+            onDark ? 'bg-white/5 ring-1 ring-white/15' : 'bg-card',
           )}
         >
           <GraduationCap aria-hidden className={cn('size-12', onDark ? 'text-on-deep' : 'text-primary')} />
@@ -56,7 +56,7 @@ export const CoursesGridBlock: React.FC<CoursesGridBlockProps> = async ({
             </p>
           )}
           {whatsappHref(settings) && (
-            <Button asChild className="mt-8" size="lg" variant="accent">
+            <Button asChild className="mt-8 max-sm:w-full" size="lg" variant="accent">
               <a
                 href={
                   whatsappHref(settings, 'Hola, deseo información sobre los cursos del Instituto Equilibrio.') ??
@@ -73,7 +73,7 @@ export const CoursesGridBlock: React.FC<CoursesGridBlockProps> = async ({
           )}
         </div>
       ) : (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
           {courses.map((course) => {
             const href =
               course.enrollUrl ||
@@ -84,8 +84,8 @@ export const CoursesGridBlock: React.FC<CoursesGridBlockProps> = async ({
               <li key={course.id}>
                 <article
                   className={cn(
-                    'flex h-full flex-col overflow-hidden rounded-3xl',
-                    onDark ? 'bg-white/5 ring-1 ring-white/15' : 'bg-background shadow-sm ring-1 ring-border',
+                    'flex h-full flex-col overflow-hidden',
+                    onDark ? 'surface-dark' : 'surface',
                   )}
                 >
                   {course.image && typeof course.image === 'object' && (
@@ -109,7 +109,7 @@ export const CoursesGridBlock: React.FC<CoursesGridBlockProps> = async ({
                     )}
                     <h3
                       className={cn(
-                        'mt-2 text-xl font-extrabold leading-snug',
+                        'mt-2 text-xl font-semibold leading-snug',
                         onDark ? 'text-white' : 'text-primary',
                       )}
                     >
@@ -143,7 +143,7 @@ export const CoursesGridBlock: React.FC<CoursesGridBlockProps> = async ({
                       <a
                         className={cn(
                           'mt-auto inline-flex items-center gap-1.5 pt-6 font-bold underline-offset-4 hover:underline',
-                          onDark ? 'text-on-deep' : 'text-eyebrow',
+                          onDark ? 'text-on-deep' : 'text-primary',
                         )}
                         href={href}
                         rel="noopener noreferrer"

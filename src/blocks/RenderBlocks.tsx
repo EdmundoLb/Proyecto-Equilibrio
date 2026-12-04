@@ -9,7 +9,7 @@ import { CoursesGridBlock } from '@/blocks/CoursesGrid/Component'
 import { CtaBannerBlock } from '@/blocks/CtaBanner/Component'
 import { FaqBlock } from '@/blocks/Faq/Component'
 import { FeatureListBlock } from '@/blocks/FeatureList/Component'
-import { FormBlock } from '@/blocks/Form/Component'
+import { FormSection } from '@/blocks/Form/Section'
 import { InfoCardsBlock } from '@/blocks/InfoCards/Component'
 import { LocationsBlockComponent } from '@/blocks/Locations/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
@@ -29,7 +29,7 @@ const blockComponents = {
   ctaBanner: CtaBannerBlock,
   faq: FaqBlock,
   featureList: FeatureListBlock,
-  formBlock: FormBlock,
+  formBlock: FormSection,
   infoCards: InfoCardsBlock,
   locationsBlock: LocationsBlockComponent,
   mediaBlock: MediaBlock,
@@ -48,6 +48,7 @@ const fullBleedBlocks = new Set<string>([
   'ctaBanner',
   'faq',
   'featureList',
+  'formBlock',
   'infoCards',
   'locationsBlock',
   'mediaSplit',
@@ -76,13 +77,19 @@ export const RenderBlocks: React.FC<{
             const Block = blockComponents[blockType]
 
             if (Block) {
+              if (blockType === 'ctaBanner') {
+                // El cierre no repite el fondo oscuro si la sección anterior ya lo es
+                const previous = blocks[index - 1] as { background?: string | null } | undefined
+                return <CtaBannerBlock key={index} {...block} light={previous?.background === 'navy'} />
+              }
+
               if (fullBleedBlocks.has(blockType)) {
                 // @ts-expect-error there may be some mismatch between the expected types here
                 return <Block key={index} {...block} />
               }
 
               return (
-                <div className="my-16" key={index}>
+                <div className="my-20 md:my-24" key={index}>
                   {/* @ts-expect-error there may be some mismatch between the expected types here */}
                   <Block {...block} disableInnerContainer />
                 </div>

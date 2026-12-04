@@ -14,10 +14,16 @@ const heroes = {
   mediumImpact: MediumImpactHero,
 }
 
-export const RenderHero: React.FC<Page['hero']> = (props) => {
+export const RenderHero: React.FC<Page['hero'] & { pageTitle?: string | null }> = ({
+  pageTitle,
+  ...props
+}) => {
   const { type } = props || {}
 
   if (!type || type === 'none') return null
+
+  // Solo la cabecera interior muestra la miga de pan con el título de la página
+  if (type === 'lowImpact') return <LowImpactHero {...props} pageTitle={pageTitle} />
 
   const HeroToRender = heroes[type]
 

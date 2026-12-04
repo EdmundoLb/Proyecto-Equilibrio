@@ -9,10 +9,10 @@ const backgrounds: Record<SectionBackground, string> = {
   white: 'bg-background',
   sand: 'bg-sand',
   light: 'bg-card',
-  navy: 'bg-deep text-white',
+  navy: 'bg-deep text-deep-foreground',
 }
 
-// Color de la ola: el mismo fondo de la sección, para que la ola "entre" en ella
+// Color del arco: el mismo fondo de la sección, para que "asome" sobre la anterior
 const waveFill: Record<SectionBackground, string> = {
   white: 'fill-background',
   sand: 'fill-sand',
@@ -31,18 +31,14 @@ export const Section: React.FC<{
   const bg = background || 'white'
 
   return (
-    <section
-      className={cn('relative', backgrounds[bg], className)}
-      data-section={bg}
-      id={id}
-    >
+    <section className={cn('relative', backgrounds[bg], className)} data-section={bg} id={id}>
       {divider === 'wave' && (
         <WaveDivider
-          className="absolute inset-x-0 bottom-full h-12 md:h-20"
+          className="absolute inset-x-0 bottom-full -mb-px h-10 md:h-16"
           fillClassName={waveFill[bg]}
         />
       )}
-      <div className={cn('container py-16 md:py-24', containerClassName)}>{children}</div>
+      <div className={cn('container py-20 md:py-28', containerClassName)}>{children}</div>
     </section>
   )
 }
@@ -54,7 +50,7 @@ export const Eyebrow: React.FC<{ children: React.ReactNode; onDark?: boolean; cl
 }) => (
   <p
     className={cn(
-      'text-xs font-bold uppercase tracking-[0.2em] md:text-sm',
+      'inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] before:h-px before:w-7 before:bg-current before:opacity-60 md:text-[0.8125rem]',
       onDark ? 'text-on-deep' : 'text-eyebrow',
       className,
     )}
@@ -62,6 +58,10 @@ export const Eyebrow: React.FC<{ children: React.ReactNode; onDark?: boolean; cl
     {children}
   </p>
 )
+
+/** Clases del título de sección (h2), compartidas por los bloques que lo pintan a mano */
+export const headingClass = (onDark?: boolean) =>
+  cn('type-title font-semibold', onDark ? 'text-deep-foreground' : 'text-primary')
 
 export const SectionHeading: React.FC<{
   eyebrow?: string | null
@@ -78,25 +78,17 @@ export const SectionHeading: React.FC<{
 
   return (
     <header
-      className={cn('mb-12 max-w-3xl', align === 'center' && 'mx-auto text-center', className)}
+      className={cn('mb-12 max-w-3xl md:mb-16', align === 'center' && 'mx-auto text-center', className)}
+      data-reveal
     >
       {eyebrow && <Eyebrow onDark={onDark}>{eyebrow}</Eyebrow>}
-      {heading && (
-        <h2
-          className={cn(
-            'mt-3 text-3xl font-extrabold leading-tight tracking-tight text-balance md:text-[2.75rem]',
-            onDark ? 'text-white' : 'text-primary',
-          )}
-        >
-          {heading}
-        </h2>
-      )}
+      {heading && <h2 className={cn('mt-4', headingClass(onDark))}>{heading}</h2>}
       {intro && (
         <p
           className={cn(
-            'mt-5 text-lg leading-relaxed text-pretty',
+            'type-lead mt-5',
             longIntro && 'text-left',
-            onDark ? 'text-white/80' : 'text-muted-foreground',
+            onDark ? 'text-deep-foreground/80' : 'text-muted-foreground',
           )}
         >
           {intro}

@@ -1,8 +1,9 @@
-import { Phone } from 'lucide-react'
+import { Clock, Lock, Phone } from 'lucide-react'
 import React from 'react'
 
 import type { Page } from '@/payload-types'
 
+import { HorizonArcs } from '@/components/Horizon'
 import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
@@ -10,6 +11,8 @@ import { TraumaSeal } from '@/components/TraumaSeal'
 import { WaveDivider } from '@/components/WaveDivider'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
+// Hero de inicio. Entra con una animación CSS escalonada (no depende de JavaScript, así el título
+// —el elemento más grande de la pantalla— se pinta de inmediato).
 export const EquilibrioHero: React.FC<Page['hero']> = async ({
   equilibrioMedia: media,
   links,
@@ -21,42 +24,37 @@ export const EquilibrioHero: React.FC<Page['hero']> = async ({
   const hasImage = media && typeof media === 'object'
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-card via-card to-sand">
-      {/* Olas suaves de fondo */}
-      <svg
+    <div className="relative isolate overflow-hidden bg-gradient-to-b from-sand via-sand/60 to-background">
+      {/* Amanecer: un resplandor cálido y arcos que salen del horizonte */}
+      <span
         aria-hidden
-        className="pointer-events-none absolute -right-40 top-0 h-full w-[60rem] text-sage opacity-[0.15]"
-        fill="none"
-        viewBox="0 0 600 600"
-      >
-        <path d="M0 220c100-80 200-80 300 0s200 80 300 0" stroke="currentColor" strokeWidth="40" />
-        <path d="M0 320c100-80 200-80 300 0s200 80 300 0" stroke="currentColor" strokeWidth="40" />
-        <path d="M0 420c100-80 200-80 300 0s200 80 300 0" stroke="currentColor" strokeWidth="40" />
-      </svg>
+        className="absolute -right-32 top-1/2 -z-10 size-[42rem] -translate-y-1/2 animate-breathe rounded-full bg-accent/20 blur-3xl"
+      />
+      <HorizonArcs className="absolute -bottom-2 left-1/2 -z-10 w-[72rem] max-w-none -translate-x-1/2 text-primary/15 lg:left-auto lg:right-[-14rem] lg:translate-x-0" />
 
-      <div className="container relative z-10 grid items-center gap-12 pb-24 pt-12 md:pb-32 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <div className="container grid items-center gap-x-16 gap-y-14 pb-28 pt-12 md:pb-36 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
         <div>
           {richText && (
             <RichText
-              className="mx-0 max-w-none [&_h1]:mb-5 [&_h1]:text-4xl [&_h1]:leading-[1.08] [&_h1]:tracking-tight md:[&_h1]:text-6xl [&_p]:text-lg [&_p]:leading-relaxed [&_p]:text-foreground/80 md:[&_p]:text-xl"
+              className="mx-0 max-w-none animate-rise [&_h1]:mb-6 [&_h1]:type-display [&_p]:max-w-xl [&_p]:type-lead [&_p]:text-foreground/80"
               data={richText}
               enableGutter={false}
             />
           )}
           {Array.isArray(links) && links.length > 0 && (
-            <ul className="mt-8 flex flex-wrap gap-4">
+            <ul className="mt-9 flex animate-rise flex-wrap gap-3 [animation-delay:120ms] sm:gap-4">
               {links.map(({ link }, i) => (
-                <li key={i}>
-                  <CMSLink {...link} size="lg" />
+                <li className="max-sm:w-full" key={i}>
+                  <CMSLink {...link} className="max-sm:w-full" size="lg" />
                 </li>
               ))}
             </ul>
           )}
           {phone && (
-            <p className="mt-6 text-foreground/70">
+            <p className="mt-7 animate-rise text-foreground/75 [animation-delay:200ms]">
               ¿Prefiere hablar ahora?{' '}
               <a
-                className="inline-flex items-center gap-1.5 font-bold text-primary underline-offset-4 hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 font-bold text-primary underline decoration-accent decoration-2 underline-offset-4 hover:decoration-primary"
                 href={`tel:${phone.replace(/[^\d+]/g, '')}`}
               >
                 <Phone aria-hidden className="size-4" />
@@ -64,17 +62,44 @@ export const EquilibrioHero: React.FC<Page['hero']> = async ({
               </a>
             </p>
           )}
+          {/* Señales de confianza: lo primero que necesita saber quien duda en escribir */}
+          <ul className="mt-6 flex animate-rise flex-wrap gap-x-6 gap-y-2 border-t border-primary/15 pt-6 text-sm font-medium text-foreground/75 [animation-delay:280ms]">
+            <li className="inline-flex items-center gap-2">
+              <Lock aria-hidden className="size-4 text-eyebrow" />
+              Toda consulta es confidencial
+            </li>
+            {settings?.hours && (
+              <li className="inline-flex items-center gap-2">
+                <Clock aria-hidden className="size-4 text-eyebrow" />
+                {settings.hours}
+              </li>
+            )}
+          </ul>
         </div>
 
-        <div className="relative mx-auto w-full max-w-xl">
+        <div className="relative mx-auto w-full max-w-sm animate-rise [animation-delay:160ms] lg:max-w-md">
           {hasImage ? (
             <>
-              <span aria-hidden className="absolute -right-4 -top-4 size-3/4 rounded-[3rem] bg-sage/25" />
-              <div className="relative aspect-[5/4] overflow-hidden rounded-[3rem] rounded-bl-[6rem] shadow-2xl">
-                <Media fill imgClassName="object-cover" priority resource={media} size="(min-width: 1024px) 45vw, 100vw" />
+              {/* Foto en arco: una puerta, un amanecer */}
+              <span
+                aria-hidden
+                className="absolute -inset-3 rounded-b-[3rem] rounded-t-[999px] border border-primary/20"
+              />
+              <div className="relative aspect-[4/5] overflow-hidden rounded-b-[2.5rem] rounded-t-[999px] bg-card shadow-lift">
+                <Media
+                  fill
+                  imgClassName="object-cover"
+                  priority
+                  resource={media}
+                  size="(min-width: 1024px) 28rem, 24rem"
+                />
+                <span
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-deep/25 via-transparent to-transparent"
+                />
               </div>
               {showSeal && (
-                <TraumaSeal className="absolute -bottom-10 -left-4 size-32 md:-left-10 md:size-40" />
+                <TraumaSeal className="absolute -bottom-8 -left-6 size-28 sm:-left-10 md:size-36" />
               )}
             </>
           ) : (
@@ -83,7 +108,7 @@ export const EquilibrioHero: React.FC<Page['hero']> = async ({
         </div>
       </div>
 
-      <WaveDivider className="absolute inset-x-0 bottom-0 h-16 md:h-24" />
+      <WaveDivider className="absolute inset-x-0 bottom-0 -mb-px h-10 md:h-16" />
     </div>
   )
 }

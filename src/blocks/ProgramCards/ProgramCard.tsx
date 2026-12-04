@@ -1,7 +1,5 @@
-'use client'
-
-import { ChevronDown, MessageCircle, Plus } from 'lucide-react'
-import React, { useId, useState } from 'react'
+import { ChevronDown, MessageCircle } from 'lucide-react'
+import React from 'react'
 
 import type { ProgramCardsBlock } from '@/payload-types'
 
@@ -17,34 +15,44 @@ const Detail: React.FC<{ label: string; text?: string | null; onDark: boolean }>
   onDark,
 }) =>
   text ? (
-    <p className={cn('leading-relaxed', onDark ? 'text-white/80' : 'text-foreground/80')}>
-      <strong className={onDark ? 'text-white' : 'text-primary'}>{label}: </strong>
-      {text}
-    </p>
+    <div>
+      <dt
+        className={cn(
+          'text-xs font-bold uppercase tracking-[0.16em]',
+          onDark ? 'text-on-deep' : 'text-eyebrow',
+        )}
+      >
+        {label}
+      </dt>
+      <dd className={cn('mt-1.5 leading-relaxed', onDark ? 'text-deep-foreground/80' : 'text-foreground/80')}>
+        {text}
+      </dd>
+    </div>
   ) : null
 
-// Tarjeta en escritorio; en móvil el detalle se pliega como acordeón y el botón de WhatsApp queda visible
-export const ProgramCard: React.FC<{ item: Item; href: string | null; onDark: boolean }> = ({
-  item,
-  href,
-  onDark,
-}) => {
-  const [open, setOpen] = useState(false)
-  const bodyId = useId()
+// Lo esencial (título, resumen y botón de WhatsApp) siempre a la vista; el detalle largo se abre
+// con un único <details> nativo: funciona sin JavaScript, con teclado y con "buscar en la página".
+export const ProgramCard: React.FC<{
+  href: string | null
+  id?: string
+  item: Item
+  onDark: boolean
+}> = ({ href, id, item, onDark }) => {
   const programs = item.programs || []
+  const hasDetails = Boolean(
+    item.description || item.strategies || item.modality || programs.length > 0 || item.note,
+  )
 
   return (
     <article
-      className={cn(
-        'flex flex-col rounded-3xl p-6 md:p-8',
-        onDark ? 'bg-white/5 ring-1 ring-white/15' : 'bg-background shadow-sm ring-1 ring-border',
-      )}
+      className={cn('flex scroll-mt-28 flex-col p-6 md:p-9', onDark ? 'surface-dark' : 'surface')}
+      id={id}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-4 md:gap-5">
         {item.icon && (
           <span
             className={cn(
-              'inline-flex size-12 shrink-0 items-center justify-center rounded-2xl',
+              'inline-flex size-13 shrink-0 items-center justify-center rounded-full',
               onDark ? 'bg-white/10 text-on-deep' : 'bg-secondary text-primary',
             )}
           >
@@ -55,7 +63,7 @@ export const ProgramCard: React.FC<{ item: Item; href: string | null; onDark: bo
           {item.label && (
             <p
               className={cn(
-                'text-xs font-bold uppercase tracking-[0.2em]',
+                'text-xs font-bold uppercase tracking-[0.18em]',
                 onDark ? 'text-on-deep' : 'text-eyebrow',
               )}
             >
@@ -64,8 +72,8 @@ export const ProgramCard: React.FC<{ item: Item; href: string | null; onDark: bo
           )}
           <h3
             className={cn(
-              'mt-1 text-xl font-extrabold leading-snug md:text-2xl',
-              onDark ? 'text-white' : 'text-primary',
+              'mt-1 text-2xl font-semibold leading-snug md:text-[1.75rem]',
+              onDark ? 'text-deep-foreground' : 'text-primary',
             )}
           >
             {item.title}
@@ -73,75 +81,104 @@ export const ProgramCard: React.FC<{ item: Item; href: string | null; onDark: bo
         </div>
       </div>
       {item.subtitle && (
-        <p className={cn('mt-4 text-lg leading-relaxed', onDark ? 'text-white/85' : 'text-foreground/85')}>
+        <p className={cn('type-lead mt-5', onDark ? 'text-deep-foreground/85' : 'text-foreground/85')}>
           {item.subtitle}
         </p>
       )}
 
-      <button
-        aria-controls={bodyId}
-        aria-expanded={open}
-        className={cn(
-          'mt-4 inline-flex min-h-11 items-center gap-2 self-start rounded-xl font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring md:hidden',
-          onDark ? 'text-on-deep' : 'text-eyebrow',
-        )}
-        onClick={() => setOpen((v) => !v)}
-        type="button"
-      >
-        {open ? 'Ocultar detalles' : 'Ver detalles'}
-        <ChevronDown aria-hidden className={cn('size-5 transition-transform', open && 'rotate-180')} />
-      </button>
-
-      <div className={cn('mt-5 space-y-4', open ? 'block' : 'hidden', 'md:block')} id={bodyId}>
-        <Detail label="Descripción" onDark={onDark} text={item.description} />
-        <Detail label="Estrategias" onDark={onDark} text={item.strategies} />
-        <Detail label="Modalidad" onDark={onDark} text={item.modality} />
-
-        {programs.length > 0 && (
-          <details
+      {hasDetails && (
+        <details
+          className={cn(
+            'group mt-6 rounded-3xl',
+            onDark ? 'bg-white/5 ring-1 ring-white/10' : 'bg-card/70 ring-1 ring-border',
+          )}
+        >
+          <summary
             className={cn(
-              'group rounded-2xl',
-              onDark ? 'bg-white/5 ring-1 ring-white/10' : 'bg-card/60 ring-1 ring-border',
+              'flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 rounded-3xl px-5 py-3 font-bold [&::-webkit-details-marker]:hidden',
+              onDark ? 'text-deep-foreground' : 'text-primary',
             )}
           >
-            <summary
-              className={cn(
-                'flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring [&::-webkit-details-marker]:hidden',
-                onDark ? 'text-white' : 'text-primary',
+            <span>
+              <span className="group-open:hidden">Ver detalles</span>
+              <span className="hidden group-open:inline">Ocultar detalles</span>
+              {programs.length > 1 && (
+                <span className={cn('ml-2 font-medium', onDark ? 'text-deep-foreground/70' : 'text-muted-foreground')}>
+                  · {programs.length} programas
+                </span>
               )}
-            >
-              {programs.length === 1 ? 'Ver el programa' : 'Ver los ' + programs.length + ' programas'}
-              <Plus aria-hidden className="size-5 shrink-0 transition-transform group-open:rotate-45" />
-            </summary>
-            <ol className="space-y-5 px-5 pb-5">
-              {programs.map((program, i) => (
-                <li key={program.id || i}>
-                  <h4 className={cn('font-bold', onDark ? 'text-white' : 'text-primary')}>
-                    {i + 1}. {program.title}
-                  </h4>
-                  {program.description && (
-                    <p className={cn('mt-1 text-sm leading-relaxed', onDark ? 'text-white/75' : 'text-foreground/75')}>
-                      {program.description}
-                    </p>
-                  )}
-                  {program.strategies && (
-                    <p className={cn('mt-1 text-sm leading-relaxed', onDark ? 'text-white/75' : 'text-foreground/75')}>
-                      <strong>Estrategias:</strong> {program.strategies}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </details>
-        )}
+            </span>
+            <ChevronDown
+              aria-hidden
+              className="size-5 shrink-0 transition-transform duration-300 group-open:rotate-180"
+            />
+          </summary>
 
-        {item.note && (
-          <p className={cn('text-sm italic', onDark ? 'text-white/70' : 'text-muted-foreground')}>{item.note}</p>
-        )}
-      </div>
+          <div className="space-y-6 px-5 pb-6 pt-2">
+            <dl className="space-y-5">
+              <Detail label="Descripción" onDark={onDark} text={item.description} />
+              <Detail label="Estrategias" onDark={onDark} text={item.strategies} />
+              <Detail label="Modalidad" onDark={onDark} text={item.modality} />
+            </dl>
+
+            {programs.length > 0 && (
+              <ol className={cn('space-y-5 border-t pt-6', onDark ? 'border-white/15' : 'border-border')}>
+                {programs.map((program, i) => (
+                  <li className="flex gap-4" key={program.id || i}>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+                        onDark ? 'bg-white/10 text-on-deep' : 'bg-background text-primary ring-1 ring-border',
+                      )}
+                    >
+                      {i + 1}
+                    </span>
+                    <div>
+                      <h4 className={cn('font-sans font-bold', onDark ? 'text-deep-foreground' : 'text-primary')}>
+                        {program.title}
+                      </h4>
+                      {program.description && (
+                        <p
+                          className={cn(
+                            'mt-1 text-[0.9375rem] leading-relaxed',
+                            onDark ? 'text-deep-foreground/75' : 'text-foreground/75',
+                          )}
+                        >
+                          {program.description}
+                        </p>
+                      )}
+                      {program.strategies && (
+                        <p
+                          className={cn(
+                            'mt-1 text-[0.9375rem] leading-relaxed',
+                            onDark ? 'text-deep-foreground/75' : 'text-foreground/75',
+                          )}
+                        >
+                          <strong>Estrategias:</strong> {program.strategies}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+
+            {item.note && (
+              <p className={cn('text-sm italic', onDark ? 'text-deep-foreground/70' : 'text-muted-foreground')}>
+                {item.note}
+              </p>
+            )}
+          </div>
+        </details>
+      )}
 
       {href && (
-        <Button asChild className="mt-6 h-auto min-h-11 self-start whitespace-normal py-2 text-center" variant="outline">
+        <Button
+          asChild
+          className="mt-6 h-auto min-h-11 self-start whitespace-normal py-2.5 text-left max-sm:w-full max-sm:justify-start"
+          variant="outline"
+        >
           <a href={href} rel="noopener noreferrer" target="_blank">
             <MessageCircle aria-hidden className="size-5 shrink-0" />
             {item.ctaLabel}
