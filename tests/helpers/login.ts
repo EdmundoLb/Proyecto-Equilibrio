@@ -24,8 +24,10 @@ export async function login({
   await page.fill('#field-password', user.password)
   await page.click('button[type="submit"]')
 
-  await page.waitForURL(`${serverURL}/admin`)
+  // En desarrollo, la primera carga del panel compila: se le da más tiempo
+  await page.waitForURL(`${serverURL}/admin`, { timeout: 60_000 })
 
-  const dashboardArtifact = page.locator('span[title="Dashboard"]')
-  await expect(dashboardArtifact).toBeVisible()
+  // El panel está en español (i18n de Payload)
+  const dashboardArtifact = page.locator('span[title="Panel de Control"]')
+  await expect(dashboardArtifact).toBeVisible({ timeout: 30_000 })
 }

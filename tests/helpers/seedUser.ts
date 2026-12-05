@@ -1,46 +1,25 @@
-import { getPayload } from 'payload'
-import config from '../../src/payload.config.js'
+import { execSync } from 'node:child_process'
+import path from 'node:path'
 
-export const testUser = {
-  email: 'dev@payloadcms.com',
-  password: 'test',
+import { testUser } from './testUserData'
+
+export { testUser }
+
+const script = path.join('tests', 'helpers', 'testUser.script.ts')
+
+const runTestUserScript = (action: 'cleanup' | 'seed') => {
+  execSync(`npx payload run ${script}`, {
+    env: { ...process.env, TEST_USER_ACTION: action },
+    stdio: 'pipe',
+  })
 }
 
-/**
- * Seeds a test user for e2e admin tests.
- */
+/** Crea el usuario de prueba (rol Administración) para los tests del panel. */
 export async function seedTestUser(): Promise<void> {
-  const payload = await getPayload({ config })
-
-  // Delete existing test user if any
-  await payload.delete({
-    collection: 'users',
-    where: {
-      email: {
-        equals: testUser.email,
-      },
-    },
-  })
-
-  // Create fresh test user
-  await payload.create({
-    collection: 'users',
-    data: { ...testUser, role: 'admin' },
-  })
+  runTestUserScript('seed')
 }
 
-/**
- * Cleans up test user after tests
- */
+/** Borra el usuario de prueba. */
 export async function cleanupTestUser(): Promise<void> {
-  const payload = await getPayload({ config })
-
-  await payload.delete({
-    collection: 'users',
-    where: {
-      email: {
-        equals: testUser.email,
-      },
-    },
-  })
+  runTestUserScript('cleanup')
 }
