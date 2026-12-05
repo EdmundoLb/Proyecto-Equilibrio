@@ -80,7 +80,9 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   const sizes = sizeFromProps || '(min-width: 1376px) 1376px, 100vw'
 
   return (
-    <picture className={cn(pictureClassName)}>
+    // Con fill, Next exige que el padre directo de la imagen esté posicionado: el <picture> ocupa el
+    // contenedor (que ya es relative/absolute) en vez de quedar static en el medio.
+    <picture className={cn(fill && 'absolute inset-0', pictureClassName)}>
       <NextImage
         alt={alt || ''}
         className={cn(imgClassName)}
